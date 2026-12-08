@@ -294,6 +294,9 @@ If you move a channel to a different group, disable a Shelly channel, or delete 
 
 ## Changelog
 
+### 0.10.2 (2026-12-08)
+- Update mqtt to 5.16.1 and dev dependencies (@iobroker/testing 6.3.4, @types/node 22.20.5); repository cleanup.
+
 ### 0.10.1 (2026-10-07)
 - Fix: orphan cleanup no longer deletes active device folders when one serial is exposed by several services (e.g. Shelly as switch + acload) and clears stale caches after deletions (fixes repeated 'has no existing object' warnings). The sweep now waits until all device commits have settled. Update mqtt to 5.16.0 (security fixes) and @iobroker/testing to 6.2.2, add Node.js 26 to the CI matrix.
 

@@ -1,21 +1,8 @@
 {
   "common": {
     "name": "victron-gx",
-    "version": "0.10.1",
+    "version": "0.10.2",
     "news": {
-      "0.8.4": {
-        "en": "docs: add Ko-fi support badge",
-        "de": "docs: Ko-fi-Unterstützungs-Badge hinzugefügt",
-        "ru": "docs: добавлен значок поддержки Ko-fi",
-        "pt": "docs: adição do selo de apoio Ko-fi",
-        "nl": "docs: Ko-fi-ondersteuningsbadge toegevoegd",
-        "fr": "docs : ajout du badge de soutien Ko-fi",
-        "it": "docs: aggiunto il badge di supporto Ko-fi",
-        "es": "docs: se añade la insignia de apoyo de Ko-fi",
-        "pl": "docs: dodano odznakę wsparcia Ko-fi",
-        "uk": "docs: додано значок підтримки Ko-fi",
-        "zh-cn": "文档：添加 Ko-fi 支持徽章"
-      },
       "0.9.1": {
         "en": "Added support for EV chargers (read + experimental control) and generic temperature inputs (dbus-adc). Thanks to Samson71 for the catalog. Community testing appreciated.",
         "de": "Unterstützung für EV-Lader (Lesen + experimentelle Steuerung) und generische Temperatur-Eingänge (dbus-adc) hinzugefügt. Danke an Samson71 für den Katalog. Community-Tests willkommen.",
@@ -93,6 +80,19 @@
         "pl": "Fix: orphan cleanup no longer deletes active device folders when one serial is exposed by several services (e.g. Shelly as switch + acload) and clears stale caches after deletions (fixes repeated 'has no existing object' warnings). The sweep now waits until all device commits have settled. Update mqtt to 5.16.0 (security fixes) and @iobroker/testing to 6.2.2, add Node.js 26 to the CI matrix.",
         "uk": "Fix: orphan cleanup no longer deletes active device folders when one serial is exposed by several services (e.g. Shelly as switch + acload) and clears stale caches after deletions (fixes repeated 'has no existing object' warnings). The sweep now waits until all device commits have settled. Update mqtt to 5.16.0 (security fixes) and @iobroker/testing to 6.2.2, add Node.js 26 to the CI matrix.",
         "zh-cn": "Fix: orphan cleanup no longer deletes active device folders when one serial is exposed by several services (e.g. Shelly as switch + acload) and clears stale caches after deletions (fixes repeated 'has no existing object' warnings). The sweep now waits until all device commits have settled. Update mqtt to 5.16.0 (security fixes) and @iobroker/testing to 6.2.2, add Node.js 26 to the CI matrix."
+      },
+      "0.10.2": {
+        "en": "Update mqtt to 5.16.1 and dev dependencies (@iobroker/testing 6.3.4, @types/node 22.20.5); repository cleanup.",
+        "de": "mqtt auf 5.16.1 und Entwicklungsabhängigkeiten aktualisiert (@iobroker/testing 6.3.4, @types/node 22.20.5); Repository aufgeräumt.",
+        "ru": "Исправления и улучшения",
+        "pt": "Correções e melhorias",
+        "nl": "Fixes en verbeteringen",
+        "fr": "Corrections et améliorations",
+        "it": "Correzioni e miglioramenti",
+        "es": "Correcciones y mejoras",
+        "pl": "Poprawki i usprawnienia",
+        "uk": "Виправлення та покращення",
+        "zh-cn": "修复和改进"
       }
     },
     "titleLang": {
