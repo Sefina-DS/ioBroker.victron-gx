@@ -123,6 +123,19 @@ const RELEVANT_PATHS = {
     "Alarms.LowVoltage",
     "Alarms.HighVoltage",
     "Alarms.LowSoc",
+    "Alarms.HighTemperature",
+    "Alarms.LowTemperature",
+    "Alarms.HighChargeTemperature",
+    "Alarms.LowChargeTemperature",
+    "Alarms.HighChargeCurrent",
+    "Alarms.HighDischargeCurrent",
+    "Alarms.CellImbalance",
+    "Alarms.InternalFailure",
+    "Soh",
+    "Info.MaxChargeCurrent",
+    "Info.MaxDischargeCurrent",
+    "Info.MaxChargeVoltage",
+    "Info.BatteryLowVoltage",
     "Voltages.Cell1",
     "Voltages.Cell2",
     "Voltages.Cell3",
@@ -485,7 +498,20 @@ const PATH_REMAP = {
     Temperature4: "temperatures.temp4",
     "Alarms.LowVoltage": "alarms.lowVoltage",
     "Alarms.HighVoltage": "alarms.highVoltage",
-    "Alarms.LowSoc": "alarms.lowSoc"
+    "Alarms.LowSoc": "alarms.lowSoc",
+    "Alarms.HighTemperature": "alarms.highTemperature",
+    "Alarms.LowTemperature": "alarms.lowTemperature",
+    "Alarms.HighChargeTemperature": "alarms.highChargeTemperature",
+    "Alarms.LowChargeTemperature": "alarms.lowChargeTemperature",
+    "Alarms.HighChargeCurrent": "alarms.highChargeCurrent",
+    "Alarms.HighDischargeCurrent": "alarms.highDischargeCurrent",
+    "Alarms.CellImbalance": "alarms.cellImbalance",
+    "Alarms.InternalFailure": "alarms.internalFailure",
+    Soh: "soh",
+    "Info.MaxChargeCurrent": "info.maxChargeCurrent",
+    "Info.MaxDischargeCurrent": "info.maxDischargeCurrent",
+    "Info.MaxChargeVoltage": "info.maxChargeVoltage",
+    "Info.BatteryLowVoltage": "info.batteryLowVoltage"
   }
 };
 const OUTPUT_PATH_REGEX = /^SwitchableOutput\.([^.]+)\.(.+)$/;
@@ -925,7 +951,15 @@ const STATES_MAP = {
   battery: {
     "alarms.lowVoltage": { 0: "OK", 1: "Warning", 2: "Alarm" },
     "alarms.highVoltage": { 0: "OK", 1: "Warning", 2: "Alarm" },
-    "alarms.lowSoc": { 0: "OK", 1: "Warning", 2: "Alarm" }
+    "alarms.lowSoc": { 0: "OK", 1: "Warning", 2: "Alarm" },
+    "alarms.highTemperature": { 0: "OK", 1: "Warning", 2: "Alarm" },
+    "alarms.lowTemperature": { 0: "OK", 1: "Warning", 2: "Alarm" },
+    "alarms.highChargeTemperature": { 0: "OK", 1: "Warning", 2: "Alarm" },
+    "alarms.lowChargeTemperature": { 0: "OK", 1: "Warning", 2: "Alarm" },
+    "alarms.highChargeCurrent": { 0: "OK", 1: "Warning", 2: "Alarm" },
+    "alarms.highDischargeCurrent": { 0: "OK", 1: "Warning", 2: "Alarm" },
+    "alarms.cellImbalance": { 0: "OK", 1: "Warning", 2: "Alarm" },
+    "alarms.internalFailure": { 0: "OK", 1: "Warning", 2: "Alarm" }
   },
   evcharger: {
     // Verifiziert gegen github.com/victronenergy/dbus-modbus-client/blob/master/ev_charger.py
@@ -4030,6 +4064,175 @@ class VictronGx extends utils.Adapter {
         uk: "Alarm: low SoC",
         "zh-cn": "Alarm: low SoC"
       },
+      "alarms.highTemperature": {
+        en: "Alarm: high temperature",
+        de: "Alarm: \xDCbertemperatur",
+        ru: "Alarm: high temperature",
+        pt: "Alarm: high temperature",
+        nl: "Alarm: high temperature",
+        fr: "Alarm: high temperature",
+        it: "Alarm: high temperature",
+        es: "Alarm: high temperature",
+        pl: "Alarm: high temperature",
+        uk: "Alarm: high temperature",
+        "zh-cn": "Alarm: high temperature"
+      },
+      "alarms.lowTemperature": {
+        en: "Alarm: low temperature",
+        de: "Alarm: Untertemperatur",
+        ru: "Alarm: low temperature",
+        pt: "Alarm: low temperature",
+        nl: "Alarm: low temperature",
+        fr: "Alarm: low temperature",
+        it: "Alarm: low temperature",
+        es: "Alarm: low temperature",
+        pl: "Alarm: low temperature",
+        uk: "Alarm: low temperature",
+        "zh-cn": "Alarm: low temperature"
+      },
+      "alarms.highChargeTemperature": {
+        en: "Alarm: high charge temperature",
+        de: "Alarm: Ladetemperatur zu hoch",
+        ru: "Alarm: high charge temperature",
+        pt: "Alarm: high charge temperature",
+        nl: "Alarm: high charge temperature",
+        fr: "Alarm: high charge temperature",
+        it: "Alarm: high charge temperature",
+        es: "Alarm: high charge temperature",
+        pl: "Alarm: high charge temperature",
+        uk: "Alarm: high charge temperature",
+        "zh-cn": "Alarm: high charge temperature"
+      },
+      "alarms.lowChargeTemperature": {
+        en: "Alarm: low charge temperature",
+        de: "Alarm: Ladetemperatur zu niedrig",
+        ru: "Alarm: low charge temperature",
+        pt: "Alarm: low charge temperature",
+        nl: "Alarm: low charge temperature",
+        fr: "Alarm: low charge temperature",
+        it: "Alarm: low charge temperature",
+        es: "Alarm: low charge temperature",
+        pl: "Alarm: low charge temperature",
+        uk: "Alarm: low charge temperature",
+        "zh-cn": "Alarm: low charge temperature"
+      },
+      "alarms.highChargeCurrent": {
+        en: "Alarm: high charge current",
+        de: "Alarm: Ladestrom zu hoch",
+        ru: "Alarm: high charge current",
+        pt: "Alarm: high charge current",
+        nl: "Alarm: high charge current",
+        fr: "Alarm: high charge current",
+        it: "Alarm: high charge current",
+        es: "Alarm: high charge current",
+        pl: "Alarm: high charge current",
+        uk: "Alarm: high charge current",
+        "zh-cn": "Alarm: high charge current"
+      },
+      "alarms.highDischargeCurrent": {
+        en: "Alarm: high discharge current",
+        de: "Alarm: Entladestrom zu hoch",
+        ru: "Alarm: high discharge current",
+        pt: "Alarm: high discharge current",
+        nl: "Alarm: high discharge current",
+        fr: "Alarm: high discharge current",
+        it: "Alarm: high discharge current",
+        es: "Alarm: high discharge current",
+        pl: "Alarm: high discharge current",
+        uk: "Alarm: high discharge current",
+        "zh-cn": "Alarm: high discharge current"
+      },
+      "alarms.cellImbalance": {
+        en: "Alarm: cell imbalance",
+        de: "Alarm: Zell-Ungleichgewicht",
+        ru: "Alarm: cell imbalance",
+        pt: "Alarm: cell imbalance",
+        nl: "Alarm: cell imbalance",
+        fr: "Alarm: cell imbalance",
+        it: "Alarm: cell imbalance",
+        es: "Alarm: cell imbalance",
+        pl: "Alarm: cell imbalance",
+        uk: "Alarm: cell imbalance",
+        "zh-cn": "Alarm: cell imbalance"
+      },
+      "alarms.internalFailure": {
+        en: "Alarm: internal failure",
+        de: "Alarm: Interner Fehler",
+        ru: "Alarm: internal failure",
+        pt: "Alarm: internal failure",
+        nl: "Alarm: internal failure",
+        fr: "Alarm: internal failure",
+        it: "Alarm: internal failure",
+        es: "Alarm: internal failure",
+        pl: "Alarm: internal failure",
+        uk: "Alarm: internal failure",
+        "zh-cn": "Alarm: internal failure"
+      },
+      soh: {
+        en: "State of health",
+        de: "Gesundheitszustand",
+        ru: "State of health",
+        pt: "State of health",
+        nl: "State of health",
+        fr: "State of health",
+        it: "State of health",
+        es: "State of health",
+        pl: "State of health",
+        uk: "State of health",
+        "zh-cn": "State of health"
+      },
+      "info.maxChargeCurrent": {
+        en: "Max. charge current",
+        de: "Max. Ladestrom",
+        ru: "Max. charge current",
+        pt: "Max. charge current",
+        nl: "Max. charge current",
+        fr: "Max. charge current",
+        it: "Max. charge current",
+        es: "Max. charge current",
+        pl: "Max. charge current",
+        uk: "Max. charge current",
+        "zh-cn": "Max. charge current"
+      },
+      "info.maxDischargeCurrent": {
+        en: "Max. discharge current",
+        de: "Max. Entladestrom",
+        ru: "Max. discharge current",
+        pt: "Max. discharge current",
+        nl: "Max. discharge current",
+        fr: "Max. discharge current",
+        it: "Max. discharge current",
+        es: "Max. discharge current",
+        pl: "Max. discharge current",
+        uk: "Max. discharge current",
+        "zh-cn": "Max. discharge current"
+      },
+      "info.maxChargeVoltage": {
+        en: "Max. charge voltage",
+        de: "Max. Ladespannung",
+        ru: "Max. charge voltage",
+        pt: "Max. charge voltage",
+        nl: "Max. charge voltage",
+        fr: "Max. charge voltage",
+        it: "Max. charge voltage",
+        es: "Max. charge voltage",
+        pl: "Max. charge voltage",
+        uk: "Max. charge voltage",
+        "zh-cn": "Max. charge voltage"
+      },
+      "info.batteryLowVoltage": {
+        en: "Battery low voltage",
+        de: "Batterie-Unterspannungsgrenze",
+        ru: "Battery low voltage",
+        pt: "Battery low voltage",
+        nl: "Battery low voltage",
+        fr: "Battery low voltage",
+        it: "Battery low voltage",
+        es: "Battery low voltage",
+        pl: "Battery low voltage",
+        uk: "Battery low voltage",
+        "zh-cn": "Battery low voltage"
+      },
       "Dc.Battery.Soc": {
         en: "Battery state of charge",
         de: "Batterie Ladezustand",
@@ -5166,7 +5369,7 @@ class VictronGx extends utils.Adapter {
     if (path.includes("Energy")) {
       return "kWh";
     }
-    if (path.includes("Soc")) {
+    if (path.includes("Soc") || path === "soh") {
       return "%";
     }
     if (path.startsWith("temperatures.") || path === "Temperature") {
@@ -5241,7 +5444,7 @@ class VictronGx extends utils.Adapter {
     if (path.includes("Energy")) {
       return "value.energy.consumed";
     }
-    if (path.includes("Soc")) {
+    if (path.includes("Soc") || path === "soh") {
       return "value.battery";
     }
     if (path.startsWith("temperatures.")) {
