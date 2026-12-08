@@ -132,6 +132,12 @@ const RELEVANT_PATHS = {
     "Alarms.CellImbalance",
     "Alarms.InternalFailure",
     "Soh",
+    "InstalledCapacity",
+    "Alarms.HighCellVoltage",
+    "Alarms.ChargeBlocked",
+    "Alarms.DischargeBlocked",
+    "History.ChargedEnergy",
+    "History.DischargedEnergy",
     "Info.MaxChargeCurrent",
     "Info.MaxDischargeCurrent",
     "Info.MaxChargeVoltage",
@@ -444,6 +450,9 @@ function derivePseudoSerial(type, mgmtProcessName, instance) {
   if (type === "temperature" && mgmtProcessName === "dbus-adc") {
     return `adc-${instance}`;
   }
+  if (type === "battery" && mgmtProcessName === "can-bus-bms") {
+    return `canbms-${instance}`;
+  }
   return null;
 }
 const PATH_REMAP = {
@@ -508,6 +517,11 @@ const PATH_REMAP = {
     "Alarms.CellImbalance": "alarms.cellImbalance",
     "Alarms.InternalFailure": "alarms.internalFailure",
     Soh: "soh",
+    "Alarms.HighCellVoltage": "alarms.highCellVoltage",
+    "Alarms.ChargeBlocked": "info.chargeBlocked",
+    "Alarms.DischargeBlocked": "info.dischargeBlocked",
+    "History.ChargedEnergy": "history.chargedEnergy",
+    "History.DischargedEnergy": "history.dischargedEnergy",
     "Info.MaxChargeCurrent": "info.maxChargeCurrent",
     "Info.MaxDischargeCurrent": "info.maxDischargeCurrent",
     "Info.MaxChargeVoltage": "info.maxChargeVoltage",
@@ -952,6 +966,7 @@ const STATES_MAP = {
     "alarms.lowVoltage": { 0: "OK", 1: "Warning", 2: "Alarm" },
     "alarms.highVoltage": { 0: "OK", 1: "Warning", 2: "Alarm" },
     "alarms.lowSoc": { 0: "OK", 1: "Warning", 2: "Alarm" },
+    "alarms.highCellVoltage": { 0: "OK", 1: "Warning", 2: "Alarm" },
     "alarms.highTemperature": { 0: "OK", 1: "Warning", 2: "Alarm" },
     "alarms.lowTemperature": { 0: "OK", 1: "Warning", 2: "Alarm" },
     "alarms.highChargeTemperature": { 0: "OK", 1: "Warning", 2: "Alarm" },
@@ -4265,6 +4280,84 @@ class VictronGx extends utils.Adapter {
         uk: "Battery low voltage",
         "zh-cn": "Battery low voltage"
       },
+      "alarms.highCellVoltage": {
+        en: "Alarm: high cell voltage",
+        de: "Alarm: Zellspannung zu hoch",
+        ru: "Alarm: high cell voltage",
+        pt: "Alarm: high cell voltage",
+        nl: "Alarm: high cell voltage",
+        fr: "Alarm: high cell voltage",
+        it: "Alarm: high cell voltage",
+        es: "Alarm: high cell voltage",
+        pl: "Alarm: high cell voltage",
+        uk: "Alarm: high cell voltage",
+        "zh-cn": "Alarm: high cell voltage"
+      },
+      "info.chargeBlocked": {
+        en: "Charging blocked",
+        de: "Laden gesperrt",
+        ru: "Charging blocked",
+        pt: "Charging blocked",
+        nl: "Charging blocked",
+        fr: "Charging blocked",
+        it: "Charging blocked",
+        es: "Charging blocked",
+        pl: "Charging blocked",
+        uk: "Charging blocked",
+        "zh-cn": "Charging blocked"
+      },
+      "info.dischargeBlocked": {
+        en: "Discharging blocked",
+        de: "Entladen gesperrt",
+        ru: "Discharging blocked",
+        pt: "Discharging blocked",
+        nl: "Discharging blocked",
+        fr: "Discharging blocked",
+        it: "Discharging blocked",
+        es: "Discharging blocked",
+        pl: "Discharging blocked",
+        uk: "Discharging blocked",
+        "zh-cn": "Discharging blocked"
+      },
+      "history.chargedEnergy": {
+        en: "Charged energy",
+        de: "Geladene Energie",
+        ru: "Charged energy",
+        pt: "Charged energy",
+        nl: "Charged energy",
+        fr: "Charged energy",
+        it: "Charged energy",
+        es: "Charged energy",
+        pl: "Charged energy",
+        uk: "Charged energy",
+        "zh-cn": "Charged energy"
+      },
+      "history.dischargedEnergy": {
+        en: "Discharged energy",
+        de: "Entladene Energie",
+        ru: "Discharged energy",
+        pt: "Discharged energy",
+        nl: "Discharged energy",
+        fr: "Discharged energy",
+        it: "Discharged energy",
+        es: "Discharged energy",
+        pl: "Discharged energy",
+        uk: "Discharged energy",
+        "zh-cn": "Discharged energy"
+      },
+      InstalledCapacity: {
+        en: "Installed capacity",
+        de: "Installierte Kapazit\xE4t",
+        ru: "Installed capacity",
+        pt: "Installed capacity",
+        nl: "Installed capacity",
+        fr: "Installed capacity",
+        it: "Installed capacity",
+        es: "Installed capacity",
+        pl: "Installed capacity",
+        uk: "Installed capacity",
+        "zh-cn": "Installed capacity"
+      },
       "Dc.Battery.Soc": {
         en: "Battery state of charge",
         de: "Batterie Ladezustand",
@@ -5428,7 +5521,7 @@ class VictronGx extends utils.Adapter {
     if (path.includes("ConsumedAmphours")) {
       return "Ah";
     }
-    if (path === "Capacity") {
+    if (path === "Capacity" || path === "InstalledCapacity") {
       return "Ah";
     }
     if (path === "Ac.MaxPower" || path === "Ac.PowerLimit") {
