@@ -13,7 +13,9 @@ Thumbs.db
 admin/i18n/flat.txt
 admin/i18n/*/flat.txt
 
-# Lokale Arbeits- und Planungsdateien (nicht für das Repository)
+# Lokale Arbeits- und Planungsdateien (nicht fuer das Repository).
+# Die Doku lebt auf dem Windows-Rechner (IO-Broker Adapter/Victron-GX), siehe DEV-README dort.
+# Diese Muster bleiben Pflicht: github-push.sh/release.sh nutzen "git add -A".
 *_PLAN.md
 *_ANALYSE.md
 *_REPORT.md
@@ -22,8 +24,10 @@ admin/i18n/*/flat.txt
 *_Optimierung.md
 *_STATUS.md
 PROJEKTSTAND.md
+LEARNINGS.md
+DOKU.md
 
-# Lokale Test-Tools (isolierte victron-gx.1-Testinstanz, siehe DEV-README.md) - bewusst nicht
-# versioniert; scripts/fake-modbus-server.js ist die einzige bewusst getrackte Ausnahme.
+# Lokale Test-Tools der isolierten victron-gx.1-Testinstanz - bewusst nicht versioniert
+# (liegen nur auf der DEV-VM); scripts/fake-modbus-server.js ist die einzige getrackte Ausnahme.
 scripts/evcharger-simulator.js
 scripts/local-broker/
