@@ -2632,7 +2632,7 @@ class VictronGx extends utils.Adapter {
     }
     const stateId = `overview.${entry.target}`;
     const writeTotal = () => {
-      void this.setState(stateId, { val: Math.round(total), ack: true });
+      void this.writeIfChanged(stateId, Math.round(total));
     };
     if (!this.createdStates.has(stateId)) {
       this.createdStates.add(stateId);
@@ -3319,8 +3319,22 @@ class VictronGx extends utils.Adapter {
     if (vals.length === 0) {
       return;
     }
-    await this.setState(`${baseId}.cells.min`, { val: Math.round(Math.min(...vals) * 1e3) / 1e3, ack: true });
-    await this.setState(`${baseId}.cells.max`, { val: Math.round(Math.max(...vals) * 1e3) / 1e3, ack: true });
+    await this.writeIfChanged(`${baseId}.cells.min`, Math.round(Math.min(...vals) * 1e3) / 1e3);
+    await this.writeIfChanged(`${baseId}.cells.max`, Math.round(Math.max(...vals) * 1e3) / 1e3);
+  }
+  /**
+   * Schreibt einen abgeleiteten Wert nur, wenn er sich gegenüber dem zuletzt geschriebenen
+   * geändert hat (gleicher lastValueCache wie der generische Schreibpfad; Issue #43).
+   *
+   * @param stateId Vollständige State-ID (ohne Namespace)
+   * @param val Neuer Wert
+   */
+  async writeIfChanged(stateId, val) {
+    if (this.lastValueCache.get(stateId) === val) {
+      return;
+    }
+    this.lastValueCache.set(stateId, val);
+    await this.setState(stateId, { val, ack: true });
   }
   // ── Stale-Erkennung ──────────────────────────────────────────────────────
   touchDevice(device, baseId) {
@@ -3356,7 +3370,7 @@ class VictronGx extends utils.Adapter {
       }
     }
     const activePhase = active.length === 1 ? active[0] : active.length > 1 ? "multi" : "";
-    await this.setState(`${baseId}.info.activePhase`, { val: activePhase, ack: true });
+    await this.writeIfChanged(`${baseId}.info.activePhase`, activePhase);
   }
   // ── onStateChange: Schreibzugriffe ───────────────────────────────────────
   onStateChange(id, state) {
