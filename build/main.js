@@ -1108,6 +1108,8 @@ class VictronGx extends utils.Adapter {
   loggedDevices = /* @__PURE__ */ new Set();
   channelReady = /* @__PURE__ */ new Set();
   modbusClient = null;
+  // #41: true ab onUnload(), verhindert, dass der close-Handler beim Beenden einen Reconnect plant
+  shuttingDown = false;
   modbusUnitMap = /* @__PURE__ */ new Map();
   modbusBusy = false;
   createdStates = /* @__PURE__ */ new Set();
@@ -1724,14 +1726,44 @@ class VictronGx extends utils.Adapter {
   // ── Modbus TCP ───────────────────────────────────────────────────────────
   async connectModbus(host, port) {
     try {
-      this.modbusClient = new import_modbus_serial.default();
-      await this.modbusClient.connectTCP(host, { port });
-      this.modbusClient.setTimeout(3e3);
+      const client = new import_modbus_serial.default();
+      this.modbusClient = client;
+      await client.connectTCP(host, { port });
+      client.setTimeout(3e3);
+      client.on("error", (err) => {
+        this.log.warn(`Modbus error: ${err instanceof Error ? err.message : String(err)}`);
+      });
+      let lost = false;
+      const timers = {};
+      const onLost = () => {
+        if (lost || this.shuttingDown || this.modbusClient !== client) {
+          return;
+        }
+        lost = true;
+        this.clearInterval(timers.health);
+        this.log.warn("Modbus TCP connection lost, reconnecting in 30s");
+        this.modbusClient = null;
+        this.modbusBusy = false;
+        client.close(() => {
+        });
+        void this.setState("info.modbusConnected", false, true);
+        void this.setState("info.modbusWritable", false, true);
+        this.setTimeout(() => void this.connectModbus(host, port), 3e4);
+      };
+      client.on("close", onLost);
+      timers.health = this.setInterval(() => {
+        if (!client.isOpen) {
+          onLost();
+        }
+      }, 5e3);
       this.log.info("Modbus TCP connected!");
       void this.setState("info.modbusConnected", true, true);
       void this.testModbusWrite();
-      this.setTimeout(() => void this.discoverModbusUnits(), 2e4);
+      if (this.modbusUnitMap.size === 0) {
+        this.setTimeout(() => void this.discoverModbusUnits(), 2e4);
+      }
     } catch (err) {
+      this.modbusClient = null;
       this.log.error(`Modbus connection error: ${err.message}`);
       void this.setState("info.modbusConnected", false, true);
       void this.setState("info.modbusWritable", false, true);
@@ -5509,6 +5541,7 @@ class VictronGx extends utils.Adapter {
   }
   onUnload(callback) {
     try {
+      this.shuttingDown = true;
       if (this.keepAliveInterval) {
         this.clearInterval(this.keepAliveInterval);
       }

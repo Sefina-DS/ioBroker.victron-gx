@@ -1276,6 +1276,8 @@ class VictronGx extends utils.Adapter {
     private loggedDevices: Set<string> = new Set();
     private channelReady: Set<string> = new Set();
     private modbusClient: ModbusRTU | null = null;
+    // #41: true ab onUnload(), verhindert, dass der close-Handler beim Beenden einen Reconnect plant
+    private shuttingDown = false;
     private modbusUnitMap: Map<string, number> = new Map();
     private modbusBusy: boolean = false;
     private createdStates: Set<string> = new Set();
@@ -2010,14 +2012,50 @@ class VictronGx extends utils.Adapter {
     // ── Modbus TCP ───────────────────────────────────────────────────────────
     private async connectModbus(host: string, port: number): Promise<void> {
         try {
-            this.modbusClient = new ModbusRTU();
-            await this.modbusClient.connectTCP(host, { port });
-            this.modbusClient.setTimeout(3000);
+            const client = new ModbusRTU();
+            this.modbusClient = client;
+            await client.connectTCP(host, { port });
+            client.setTimeout(3000);
+            // #41: Ohne diese Handler blieb der Adapter nach einem Neustart des GX (Venus OS)
+            // dauerhaft ohne Modbus - ein Reconnect wurde bisher nur nach fehlgeschlagenem
+            // ERSTEN Verbindungsaufbau geplant. Ein 'error'-Event ohne Listener würde zudem
+            // den Prozess beenden.
+            client.on('error', err => {
+                this.log.warn(`Modbus error: ${err instanceof Error ? err.message : String(err)}`);
+            });
+            // modbus-serial meldet 'close' nicht zuverlässig (nach einem TCP-Fehler unterdrückt es das
+            // Event, siehe ports/tcpport.js) - deshalb zusätzlich ein Health-Check über isOpen.
+            let lost = false;
+            const timers: { health?: ioBroker.Interval } = {};
+            const onLost = (): void => {
+                if (lost || this.shuttingDown || this.modbusClient !== client) {
+                    return;
+                }
+                lost = true;
+                this.clearInterval(timers.health);
+                this.log.warn('Modbus TCP connection lost, reconnecting in 30s');
+                this.modbusClient = null;
+                this.modbusBusy = false;
+                client.close(() => {});
+                void this.setState('info.modbusConnected', false, true);
+                void this.setState('info.modbusWritable', false, true);
+                this.setTimeout(() => void this.connectModbus(host, port), 30000);
+            };
+            client.on('close', onLost);
+            timers.health = this.setInterval(() => {
+                if (!client.isOpen) {
+                    onLost();
+                }
+            }, 5000);
             this.log.info('Modbus TCP connected!');
             void this.setState('info.modbusConnected', true, true);
             void this.testModbusWrite();
-            this.setTimeout(() => void this.discoverModbusUnits(), 20000);
+            // Nach einem Reconnect sind die Unit-IDs bereits bekannt - Discovery nur beim ersten Mal
+            if (this.modbusUnitMap.size === 0) {
+                this.setTimeout(() => void this.discoverModbusUnits(), 20000);
+            }
         } catch (err) {
+            this.modbusClient = null;
             this.log.error(`Modbus connection error: ${(err as Error).message}`);
             void this.setState('info.modbusConnected', false, true);
             void this.setState('info.modbusWritable', false, true);
@@ -6175,6 +6213,7 @@ class VictronGx extends utils.Adapter {
 
     private onUnload(callback: () => void): void {
         try {
+            this.shuttingDown = true;
             if (this.keepAliveInterval) {
                 this.clearInterval(this.keepAliveInterval);
             }
