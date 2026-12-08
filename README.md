@@ -294,6 +294,9 @@ If you move a channel to a different group, disable a Shelly channel, or delete 
 
 ## Changelog
 
+### 0.10.3 (2026-12-08)
+- Fix: CAN-bus BMS batteries without serial (e.g. Pylontech) are now created; battery SOH, charge limits and more alarms added; derived values (cell min/max, total power, active phase) are only written on change; Modbus reconnects automatically after the GX was restarted
+
 ### 0.10.2 (2026-12-08)
 - Update mqtt to 5.16.1 and dev dependencies (@iobroker/testing 6.3.4, @types/node 22.20.5); repository cleanup.
 
