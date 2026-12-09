@@ -294,6 +294,9 @@ If you move a channel to a different group, disable a Shelly channel, or delete 
 
 ## Changelog
 
+### 0.10.4 (2026-12-09)
+- Fix: MQTT now reconnects automatically after the Victron GX broker briefly refuses the connection (Not authorized) following a restart or update of the GX
+
 ### 0.10.3 (2026-12-08)
 - Fix: CAN-bus BMS batteries without serial (e.g. Pylontech) are now created; battery SOH, charge limits and more alarms added; derived values (cell min/max, total power, active phase) are only written on change; Modbus reconnects automatically after the GX was restarted
 

@@ -1,21 +1,8 @@
 {
   "common": {
     "name": "victron-gx",
-    "version": "0.10.3",
+    "version": "0.10.4",
     "news": {
-      "0.9.2": {
-        "en": "Fix: control.evcharger states became writable but stateChange events were never delivered (subscribe only reacted to controlEnabled, not mqttControlEnabled)",
-        "de": "Fix: control.evcharger-States waren beschreibbar, aber stateChange-Events kamen nie an (Subscribe reagierte nur auf controlEnabled, nicht auf mqttControlEnabled)",
-        "ru": "Исправления и улучшения",
-        "pt": "Correções e melhorias",
-        "nl": "Fixes en verbeteringen",
-        "fr": "Corrections et améliorations",
-        "it": "Correzioni e miglioramenti",
-        "es": "Correcciones y mejoras",
-        "pl": "Poprawki i usprawnienia",
-        "uk": "Виправлення та покращення",
-        "zh-cn": "修复和改进"
-      },
       "0.9.3": {
         "en": "Fixed race condition during initial object creation that caused 'no existing object' warnings after fresh installs affecting all device types.",
         "de": "Race Condition bei der erstmaligen Objekterstellung behoben, die nach Neuinstallationen bei allen Gerätetypen 'no existing object'-Warnungen verursachte.",
@@ -84,6 +71,19 @@
       "0.10.3": {
         "en": "Fix: CAN-bus BMS batteries without serial (e.g. Pylontech) are now created; battery SOH, charge limits and more alarms added; derived values (cell min/max, total power, active phase) are only written on change; Modbus reconnects automatically after the GX was restarted",
         "de": "Fix: CAN-Bus-BMS-Batterien ohne Seriennummer (z.B. Pylontech) werden jetzt angelegt; Batterie SOH, Ladegrenzen und weitere Alarme ergänzt; abgeleitete Werte (Zell-Min/Max, Gesamtleistung, aktive Phase) werden nur noch bei Änderung geschrieben; Modbus verbindet sich nach einem GX-Neustart automatisch neu",
+        "ru": "Исправления и улучшения",
+        "pt": "Correções e melhorias",
+        "nl": "Fixes en verbeteringen",
+        "fr": "Corrections et améliorations",
+        "it": "Correzioni e miglioramenti",
+        "es": "Correcciones y mejoras",
+        "pl": "Poprawki i usprawnienia",
+        "uk": "Виправлення та покращення",
+        "zh-cn": "修复和改进"
+      },
+      "0.10.4": {
+        "en": "Fix: MQTT now reconnects automatically after the Victron GX broker briefly refuses the connection (Not authorized) following a restart or update of the GX",
+        "de": "Fix: MQTT verbindet sich nach einem Neustart oder Update des GX automatisch wieder, auch wenn der Broker die Verbindung kurz mit Not authorized ablehnt",
         "ru": "Исправления и улучшения",
         "pt": "Correções e melhorias",
         "nl": "Fixes en verbeteringen",
