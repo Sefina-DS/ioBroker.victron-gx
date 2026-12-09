@@ -1683,7 +1683,11 @@ class VictronGx extends utils.Adapter {
       port,
       clientId: `iobroker_victron_${Math.random().toString(16).slice(2)}`,
       clean: true,
-      reconnectPeriod: 5e3
+      reconnectPeriod: 5e3,
+      // #41: Direkt nach einem Neustart/Update des GX lehnt dessen MQTT-Broker Verbindungen
+      // kurz mit "Not authorized" ab (CONNACK-Fehler). mqtt.js v5 unterdrückt danach
+      // standardmäßig JEDEN weiteren Reconnect - der Adapter blieb dauerhaft getrennt.
+      reconnectOnConnackError: true
     };
     if (username) {
       options.username = username;
